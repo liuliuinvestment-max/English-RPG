@@ -1,0 +1,17 @@
+{
+  "name": "英文 RPG 冒險",
+  "short_name": "英文RPG",
+  "description": "用單字、句塊和錯題打怪的英文學習 RPG",
+  "lang": "zh-Hant",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#143a2e",
+  "theme_color": "#143a2e",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
