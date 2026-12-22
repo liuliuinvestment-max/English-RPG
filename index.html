@@ -39,7 +39,7 @@ button:disabled{cursor:not-allowed}
 .avatar{position:relative;width:70px;height:70px;border-radius:50%;background:#ffd8e6;border:4px solid var(--gold);display:grid;place-items:center;font-size:38px;flex:none;margin-top:-34px;box-shadow:0 4px 12px rgba(0,0,0,.35)}
 .avatar b{position:absolute;bottom:-8px;background:var(--gold);color:#4a2d00;font-size:10px;border-radius:99px;padding:1px 8px;font-weight:900}
 .id h2{font-size:20px;font-weight:900;display:flex;gap:8px;align-items:center}
-.chip{font-size:11px;font-weight:700;background:var(--gold);color:#3b2600;border-radius:99px;padding:4px 10px}
+.chip{border:none;cursor:pointer;font-family:inherit;font-size:11px;font-weight:700;background:var(--gold);color:#3b2600;border-radius:99px;padding:4px 10px}
 .id .meta{font-size:12px;color:#c9e0d3;margin-top:4px}
 .id .nums{font-size:13px;color:var(--gold);font-weight:700;margin-top:3px;display:flex;gap:12px;flex-wrap:wrap}
 .id .nums span:nth-child(n+2){color:#cfe3d7}
@@ -210,6 +210,16 @@ textarea,input[type=text],select{width:100%;border:1px solid #cfd8d2;border-radi
 .res .big{font-size:46px}.res h3{font-size:20px;margin:6px 0}.res p{font-size:13px;color:var(--mute);margin:3px 0}
 .res .xp{font-family:Fraunces,serif;font-size:32px;font-weight:800;color:var(--orange);margin:8px 0}
 .reset{display:block;margin:6px auto 0;background:none;color:var(--mute);font-size:11px;text-decoration:underline}
+/* 創建人物 */
+.cr-prev{display:flex;gap:12px;align-items:center;background:#f4f7f4;border-radius:14px;padding:12px;margin:8px 0}
+.cr-prev .big{width:64px;height:64px;border-radius:50%;background:#ffd8e6;border:4px solid var(--gold);display:grid;place-items:center;font-size:34px;flex:none}
+.cr-lab{font-size:12px;font-weight:700;margin:12px 0 6px}
+.cr-av{display:flex;flex-wrap:wrap;gap:8px}
+.cr-av button{width:44px;height:44px;border-radius:12px;background:#fff;border:2px solid var(--line);font-size:24px}
+.cr-av button.on{border-color:var(--forest);background:#d9efe3}
+.cr-sw{display:flex;flex-wrap:wrap;gap:10px}
+.cr-sw button{width:36px;height:36px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #c9d3cd}
+.cr-sw button.on{box-shadow:0 0 0 3px var(--forest)}
 /* 3D 載入失敗時的備援舞台 */
 .fbk{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:space-around;padding:0 8% 12%;background:linear-gradient(#bfe3f2,#9fd062 70%)}
 .fbk.arena{background:linear-gradient(#2a1c22,#0f0a0c)}
@@ -296,13 +306,14 @@ function saveBank(){localStorage.setItem(BKEY,JSON.stringify(BANK))}
 /* ================= 狀態 ================= */
 const today=()=>{const d=new Date();return d.getFullYear()+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0')};
 const ZERO_TASKS={vocab:0,chunk:0,scen:0,due:0,teach:0,diary:0,battle:0};
-const DEF={xp:1047,kills:3,best:3,battles:1,claimed:false,day:'',
+const HERO0={name:'劉劉勇者',av:'🐱',fur:'#f6f6f6',cape:'#d32f2f'};
+const DEF={hero:{...HERO0},xp:1047,kills:3,best:3,battles:1,claimed:false,day:'',
   stats:{atk:15,mag:0,def:0,cha:0,wis:43,agi:0},tasks:{...ZERO_TASKS},weakDone:0,ach:8,vi:0,ci:0,si:0,weak:null,
   log:[{d:'2026/12/20',t:'打倒 3 隻 · 答對 6/6 · 撤退結算',xp:42}]};
 const toWeak=m=>({q:'',bad:m.bad,good:m.good,note:m.note||''});
 let S=loadS();
 function loadS(){let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-  s=Object.assign(structuredClone(DEF),s||{});
+  s=Object.assign(structuredClone(DEF),s||{});s.hero=Object.assign({...HERO0},s.hero||{});
   if(!s.weak)s.weak=BANK.mistakes.map(toWeak);
   if(s.day!==today()){s.day=today();s.tasks={...ZERO_TASKS};s.claimed=false}
   return s}
@@ -426,7 +437,7 @@ function applyImp(append){const {b,n}=previewImp();if(!n){toast('沒有可匯入
   S.vi=S.ci=S.si=0;S.tasks={...ZERO_TASKS,battle:S.tasks.battle};saveBank();save();closeModal();toast('題庫已更新');render()}
 
 /* ================= 畫面 ================= */
-function miniHero(){return `<div class="card mini-hero" onclick="go('camp')"><div class="l"><div class="av">🐱</div><div><b>Lv.6 工作英文達人 · ${S.xp} XP</b><small>第 2 週 · 目前在「期限與延期」· 世界地圖 40%</small></div></div><b style="font-size:12px">營地 →</b></div>
+function miniHero(){return `<div class="card mini-hero" onclick="go('camp')"><div class="l"><div class="av">${esc(S.hero.av)}</div><div><b>Lv.6 工作英文達人 · ${S.xp} XP</b><small>第 2 週 · 目前在「期限與延期」· 世界地圖 40%</small></div></div><b style="font-size:12px">營地 →</b></div>
 <div class="sched">每天晚上約 20:14 上課 15 分鐘 · 週五小測驗</div>`}
 function renderCamp(){
   const st=S.stats,power=410+Math.floor((S.xp-1047)/10);
@@ -439,8 +450,8 @@ function renderCamp(){
       <div class="pill tl">3D 冒險營地</div><div class="pill bl">拖曳旋轉視角</div>
       <div class="cam"><button onclick="camMove(-1)">◀</button><button onclick="camMove(1)">▶</button><button onclick="zoomBy(.15)">+</button><button onclick="zoomBy(-.15)">-</button><button onclick="camReset()">⌂</button></div></div>
     <div class="hero-body">
-      <div class="id"><div class="avatar">🐱<b>Lv.6</b></div><div>
-        <h2>劉劉勇者 <span class="chip">🎨 創建人物</span></h2>
+      <div class="id"><div class="avatar">${esc(S.hero.av)}<b>Lv.6</b></div><div>
+        <h2>${esc(S.hero.name)} <button class="chip" onclick="openCreate()">🎨 創建人物</button></h2>
         <div class="meta">職業：工作英文達人 · 第 6 關「期限與延期」</div>
         <div class="nums"><span>🪙 ${S.xp} XP</span><span>⚔ 擊敗 ${S.kills} 隻怪</span><span>🔥 連續複習 0 天</span></div></div></div>
       <div class="bar-row"><span class="lab">♡ 今日體力</span>${bar(dc/7*100,'#ef4444')}<span>${dc}/7 任務</span></div>
@@ -502,7 +513,7 @@ function renderFight(){
   return `<div class="fight-view">
    <div class="fv-top"><span>第 ${B.idx+1}/5 隻</span><span class="cb">${B.streak>=3?'🔥 ':''}連對 ${B.streak} 題</span><button ${B.potions<1||ans||B.hp>=B.max?'disabled':''} onclick="potion()">⚗ ×${B.potions}</button><button onclick="retreat()">🏳 撤退</button></div>
    <div class="fv-left"><div class="fv-stage"><div class="stage" id="stage"></div></div>
-    <div class="fv-hp"><div class="hp"><div class="t"><span>🐱 劉劉勇者</span><span>${B.hp}/${B.max}</span></div>${bar(B.hp/B.max*100,'#4ade80')}</div>
+    <div class="fv-hp"><div class="hp"><div class="t"><span>${esc(S.hero.av)} ${esc(S.hero.name)}</span><span>${B.hp}/${B.max}</span></div>${bar(B.hp/B.max*100,'#4ade80')}</div>
      <div class="hp"><div class="t"><span>${m.n}</span><span>${B.mhp}/${B.mmax}</span></div>${bar(B.mhp/B.mmax*100,'#ef4444')}</div></div>
     <div class="fv-narr">${esc(B.narr)}</div></div>
    <div class="fv-q"><div class="qt">${c.weak?'<span class="tg">弱點反擊</span>':''}${esc(c.t)}</div>
@@ -586,19 +597,45 @@ function renderTask(kind){const t=kind==='teach';
 function submitTask(k){const v=$('#txt').value.trim();if(v.length<5){toast('多寫一點吧！');return}bump(k);S.stats.wis++;addXP(k==='teach'?20:25,'任務完成');tab='camp';render()}
 function openTask(k){const T=TASKS.find(t=>t.k===k);if(S.tasks[k]>=tTotal(T)){toast('這個任務已完成 ✔');return}go(T.tab==='teach'||T.tab==='diary'?'task_'+T.tab:T.tab)}
 function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast('此瀏覽器不支援語音')}}
+const AVS=['🐱','🐶','🦊','🐰','🐻','🐼','🦁','🐯','🐸','🐵'];
+const FURS=['#f6f6f6','#f2b36b','#8d6e63','#4b4b52','#ffd54a','#f48fb1'];
+const CAPES=['#d32f2f','#1e88e5','#43a047','#8e24aa','#fb8c00','#212121'];
+let CR=null;
+function openCreate(){CR={...S.hero};drawCreate()}
+function drawCreate(){
+  showModal(`<h3>🎨 創建人物</h3>
+  <div class="cr-prev"><div class="big">${esc(CR.av)}</div><div><b style="font-size:17px">${esc(CR.name||'（未命名）')}</b><br><small style="color:var(--mute)">Lv.6 · 工作英文達人</small></div></div>
+  <div class="cr-lab">名字（最多 8 個字）</div>
+  <input type="text" id="crn" maxlength="8" value="${esc(CR.name)}" oninput="CR.name=this.value;crPrev()">
+  <div class="cr-lab">頭像</div>
+  <div class="cr-av">${AVS.map(a=>`<button class="${CR.av===a?'on':''}" onclick="CR.av='${a}';keepName();drawCreate()">${a}</button>`).join('')}</div>
+  <div class="cr-lab">毛色（3D 角色）</div>
+  <div class="cr-sw">${FURS.map(c=>`<button class="${CR.fur===c?'on':''}" style="background:${c}" onclick="CR.fur='${c}';keepName();drawCreate();crLive()"></button>`).join('')}</div>
+  <div class="cr-lab">披風與圍巾顏色（3D 角色）</div>
+  <div class="cr-sw">${CAPES.map(c=>`<button class="${CR.cape===c?'on':''}" style="background:${c}" onclick="CR.cape='${c}';keepName();drawCreate();crLive()"></button>`).join('')}</div>
+  <p class="desc" style="margin-top:10px">頭像只影響 2D 畫面；3D 角色的外型固定是貓勇者，可以改毛色和披風顏色。</p>
+  <div class="row2"><button class="btn-o" onclick="closeCreate(true)">取消</button><button class="btn-g" onclick="saveCreate()">儲存</button></div>`);
+  crLive()}
+function keepName(){const e=document.getElementById('crn');if(e)CR.name=e.value}
+function crPrev(){const b=document.querySelector('.cr-prev b');if(b)b.textContent=CR.name||'（未命名）'}
+function crLive(){if(window.Stage&&window.Stage.setHero)window.Stage.setHero(CR.fur,CR.cape)}
+function closeCreate(revert){CR=null;closeModal();if(revert)crApply()}
+function crApply(){if(window.Stage&&window.Stage.setHero)window.Stage.setHero(S.hero.fur,S.hero.cape)}
+function saveCreate(){keepName();const n=(CR.name||'').trim();if(!n){toast('請幫勇者取個名字');return}
+  CR.name=n;S.hero={...CR};save();CR=null;closeModal();toast('人物已更新：'+n);render()}
 function showModal(h){closeModal();const d=document.createElement('div');d.className='modal';d.id='modal';d.innerHTML='<div class="sheet">'+h+'</div>';document.body.appendChild(d)}
 function closeModal(){const m=document.getElementById('modal');if(m)m.remove()}
 const camMove=d=>window.Stage&&Stage.camMove(d),zoomBy=d=>window.Stage&&Stage.zoom(d),camReset=()=>window.Stage&&Stage.camReset();
 
 /* ---- 備援舞台（three.js 載入失敗時使用） ---- */
 const Fallback={el:null,h:null,m:null,idx:0,
-  mount(el,mode){this.el=el;el.innerHTML=mode==='arena'?`<div class="fbk arena"><span id="fh">🐱</span><span id="fm">${MON[this.idx].em}</span><div class="note">備援舞台（3D 未載入）</div><div class="ov" id="fo"></div></div>`:`<div class="fbk"><span>🏕️</span><span>🐱</span><span>🔥</span><div class="note">備援舞台（3D 未載入）</div></div>`;this.h=el.querySelector('#fh');this.m=el.querySelector('#fm')},
+  mount(el,mode){this.el=el;el.innerHTML=mode==='arena'?`<div class="fbk arena"><span id="fh">${esc(S.hero.av)}</span><span id="fm">${MON[this.idx].em}</span><div class="note">備援舞台（3D 未載入）</div><div class="ov" id="fo"></div></div>`:`<div class="fbk"><span>🏕️</span><span>${esc(S.hero.av)}</span><span>🔥</span><div class="note">備援舞台（3D 未載入）</div></div>`;this.h=el.querySelector('#fh');this.m=el.querySelector('#fm')},
   reset(){this.idx=0},show(i){this.idx=i;if(this.m)this.m.textContent=MON[i].em},setMonster(i){this.show(i)},
   flt(t,c){const o=this.el&&this.el.querySelector('#fo');if(!o)return;const d=document.createElement('div');d.className='flt';d.textContent=t;d.style.color=c;d.style.left='50%';d.style.top='30%';o.appendChild(d);d.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(-50px)',opacity:0}],{duration:900}).onfinish=()=>d.remove()},
   heroAttack(crit,dmg){if(this.h)this.h.animate([{transform:'none'},{transform:'translateX(60px)'},{transform:'none'}],{duration:350});setTimeout(()=>{if(this.m)this.m.animate([{transform:'none'},{transform:'translateX(14px) rotate(8deg)',filter:'brightness(3)'},{transform:'none'}],{duration:300});this.flt((crit?'暴擊 ':'')+'-'+dmg,crit?'#fbbf24':'#fff')},180)},
   monsterAttack(d){if(this.m)this.m.animate([{transform:'none'},{transform:'translateX(-90px)'},{transform:'none'}],{duration:450});setTimeout(()=>{if(this.h)this.h.animate([{filter:'none'},{filter:'sepia(1) saturate(8)'},{filter:'none'}],{duration:300});this.flt('-'+d,'#f87171')},200)},
   heal(n){this.flt('+'+n,'#4ade80')},victory(){this.flt('🏆 勝利！','#fbbf24')},defeat(){if(this.h)this.h.style.transform='rotate(80deg)'},
-  camMove(){},zoom(){},camReset(){}};
+  camMove(){},zoom(){},camReset(){},setHero(){}};
 
 /* ---- 渲染 ---- */
 function render(){
@@ -607,7 +644,7 @@ function render(){
   const v={camp:renderCamp,battle:renderBattle,vocab:renderVocab,chunk:renderChunk,scen:renderScen,weak:renderWeak,main:renderMain,talk:renderTalk,task_teach:()=>renderTask('teach'),task_diary:()=>renderTask('diary')}[tab];
   $('#app').innerHTML=v();
   const st=document.getElementById('stage');
-  if(st){const mode=tab==='camp'?'camp':'arena';ST().mount(st,mode);if(mode==='arena')ST().show(B?B.idx:selMon)}
+  if(st){const mode=tab==='camp'?'camp':'arena';ST().mount(st,mode);if(mode==='arena')ST().show(B?B.idx:selMon);crApply()}
 }
 window.addEventListener('stage-ready',()=>{if(tab==='camp'||tab==='battle')render()});
 render();
@@ -647,7 +684,7 @@ function pine(x,z,s){const g=new T.Group();g.add(mesh(new T.CylinderGeometry(.18
   g.position.set(x,0,z);g.rotation.y=rng()*6;return g}
 function makeCat(){const g=new T.Group(),white=mat(0xf6f6f6),red=mat(0xd32f2f),blk=mat(0x111111,{roughness:.3}),pink=mat(0xf48fb1);
   const body=mesh(new T.SphereGeometry(.55,16,12),white,0,.95,0);body.scale.set(1,1.15,.9);
-  const cape=mesh(new T.CylinderGeometry(.35,.72,1.1,4,1,true),new T.MeshStandardMaterial({color:0xd32f2f,side:T.DoubleSide,flatShading:true}),0,.95,-.28);cape.rotation.y=PI/4;
+  const capeM=new T.MeshStandardMaterial({color:0xd32f2f,side:T.DoubleSide,flatShading:true});const cape=mesh(new T.CylinderGeometry(.35,.72,1.1,4,1,true),capeM,0,.95,-.28);cape.rotation.y=PI/4;
   const head=mesh(new T.SphereGeometry(.5,16,12),white,0,1.85,.05);head.scale.set(1.1,.95,1);
   const legs=[-.22,.22].map(x=>mesh(new T.CylinderGeometry(.14,.14,.5,8),white,x,.25,.05));
   const ears=[-1,1].map(s=>{const e=mesh(new T.ConeGeometry(.17,.4,4),white,s*.34,2.3,.0);e.rotation.z=-s*.25;const i=mesh(new T.ConeGeometry(.09,.25,4),pink,s*.33,2.27,.1,false);i.rotation.z=-s*.25;return [e,i]}).flat();
@@ -660,7 +697,7 @@ function makeCat(){const g=new T.Group(),white=mat(0xf6f6f6),red=mat(0xd32f2f),b
   const orb=mesh(new T.SphereGeometry(.18,12,10),new T.MeshStandardMaterial({color:0xff5a36,emissive:0xff6a3d,emissiveIntensity:1.4}),.12,1.65,0);orb.userData.noflash=true;
   armR.add(staff,orb);
   g.add(body,cape,head,...legs,...ears,...gl,br,nose,scarf,tail,armR);g.rotation.y=PI/2;
-  return {g,armR,orb}}
+  return {g,armR,orb,fur:white,cape:capeM,scarf:red}}
 function eyes(g,x,y,z,r=.1,c=0xffffff,p=0x111111){[-1,1].forEach(s=>{g.add(mesh(new T.SphereGeometry(r,10,8),mat(c),s*x,y,z,false));g.add(mesh(new T.SphereGeometry(r*.5,8,6),mat(p),s*x,y,z+r*.75,false))})}
 function makeMonster(i){const g=new T.Group();
   if(i===0){const b=mesh(new T.SphereGeometry(1.15,20,14,0,PI*2,0,PI/2),new T.MeshStandardMaterial({color:0x4ade80,side:T.DoubleSide,roughness:.35,flatShading:false}),0,0,0);b.scale.set(1,.85,1);g.add(b);eyes(g,.38,.62,.95,.16);g.add(mesh(new T.SphereGeometry(.14,8,6),mat(0xffffff),-.5,.95,.7,false));g.userData.slime=b}
@@ -787,7 +824,7 @@ function placeCamera(dt){
   camera.lookAt(look);
   const f=40-punch*7;if(Math.abs(camera.fov-f)>.01){camera.fov=f;camera.updateProjectionMatrix()}punch=Math.max(0,punch-dt*3)}
 function update(dt){
-  time+=dt;ups=ups.filter(f=>!f(dt));
+  time+=dt;{const cur=ups;ups=[];const keep=cur.filter(f=>!f(dt));ups=keep.concat(ups)}
   if(mode==='camp'){flames[0].scale.set(1+Math.sin(time*13)*.08,1+Math.sin(time*9)*.12,1);flames[1].scale.y=1+Math.sin(time*17)*.15;fireL.intensity=1.3+Math.sin(time*21)*.25;campCat.orb.scale.setScalar(1+Math.sin(time*4)*.1);campCat.g.position.y=Math.sin(time*2)*.03}
   else{arenaCat.g.position.y=Math.sin(time*3)*.05;arenaCat.orb.scale.setScalar(1+Math.sin(time*5)*.12);
     if(curMon){curMon.position.y=Math.sin(time*2.4)*.07;if(curMon.children[0]&&curMon.children[0].userData.slime){const s=1+Math.sin(time*3)*.05;curMon.children[0].userData.slime.scale.set(1/s,.85*s,1/s)}}
@@ -802,7 +839,7 @@ const clock=new T.Clock();
 function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.05);if(!host||!host.isConnected||!host.clientWidth)return;update(dt);renderer.render(scene,camera)}
 setMode('camp');requestAnimationFrame(frame);
 return {mount,heroAttack,monsterAttack,heal,victory,defeat,setMonster,reset,show,
-  camMove:d=>{thT+=d*.5},zoom:d=>{zT=Math.max(.7,Math.min(1.7,zT+d))},camReset:()=>{thT=.5;zT=1},ready:true}}
+  camMove:d=>{thT+=d*.5},zoom:d=>{zT=Math.max(.7,Math.min(1.7,zT+d))},camReset:()=>{thT=.5;zT=1},setHero:(fur,cape)=>{[campCat,arenaCat].forEach(c=>{c.fur.color.set(fur);c.cape.color.set(cape);c.scarf.color.set(cape)})},ready:true}}
 /*STAGE-END*/
 </script>
 <script>
