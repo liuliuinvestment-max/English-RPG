@@ -205,6 +205,7 @@ textarea,input[type=text],select{width:100%;border:1px solid #cfd8d2;border-radi
 .modal{position:fixed;inset:0;background:rgba(10,25,18,.6);z-index:60;display:flex;align-items:flex-end;justify-content:center}
 .modal .sheet{background:#fff;color:var(--ink);width:100%;max-width:720px;border-radius:22px 22px 0 0;padding:20px 18px 26px;animation:up .3s ease;max-height:92dvh;overflow:auto}
 .modal h3{margin-bottom:6px}
+.modal.cr{background:rgba(10,25,18,.12)}.modal.cr .sheet{max-height:56dvh;animation:none;box-shadow:0 -6px 24px rgba(0,0,0,.25)}
 @keyframes up{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
 .res{text-align:center;padding:6px 0}
 .res .big{font-size:46px}.res h3{font-size:20px;margin:6px 0}.res p{font-size:13px;color:var(--mute);margin:3px 0}
@@ -598,29 +599,33 @@ function submitTask(k){const v=$('#txt').value.trim();if(v.length<5){toast('多�
 function openTask(k){const T=TASKS.find(t=>t.k===k);if(S.tasks[k]>=tTotal(T)){toast('這個任務已完成 ✔');return}go(T.tab==='teach'||T.tab==='diary'?'task_'+T.tab:T.tab)}
 function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast('此瀏覽器不支援語音')}}
 const AVS=['🐱','🐶','🦊','🐰','🐻','🐼','🦁','🐯','🐸','🐵'];
-const FURS=['#f6f6f6','#f2b36b','#8d6e63','#4b4b52','#ffd54a','#f48fb1'];
+const FURS=['#f6f6f6','#f2b36b','#e8803a','#8d6e63','#4b4b52','#ffd54a','#f48fb1','#66bb6a'];
+const AVFUR={'🐱':'#f6f6f6','🐶':'#f2b36b','🦊':'#e8803a','🐰':'#f6f6f6','🐻':'#8d6e63','🐼':'#f6f6f6','🦁':'#ffd54a','🐯':'#f2b36b','🐸':'#66bb6a','🐵':'#8d6e63'};
 const CAPES=['#d32f2f','#1e88e5','#43a047','#8e24aa','#fb8c00','#212121'];
 let CR=null;
 function openCreate(){CR={...S.hero};drawCreate()}
 function drawCreate(){
+  const _o=document.querySelector('#modal .sheet'),_st=_o?_o.scrollTop:0;if(!_o)window.scrollTo(0,0);
   showModal(`<h3>🎨 創建人物</h3>
   <div class="cr-prev"><div class="big">${esc(CR.av)}</div><div><b style="font-size:17px">${esc(CR.name||'（未命名）')}</b><br><small style="color:var(--mute)">Lv.6 · 工作英文達人</small></div></div>
   <div class="cr-lab">名字（最多 8 個字）</div>
   <input type="text" id="crn" maxlength="8" value="${esc(CR.name)}" oninput="CR.name=this.value;crPrev()">
   <div class="cr-lab">頭像</div>
-  <div class="cr-av">${AVS.map(a=>`<button class="${CR.av===a?'on':''}" onclick="CR.av='${a}';keepName();drawCreate()">${a}</button>`).join('')}</div>
+  <div class="cr-av">${AVS.map(a=>`<button class="${CR.av===a?'on':''}" onclick="pickAv('${a}')">${a}</button>`).join('')}</div>
   <div class="cr-lab">毛色（3D 角色）</div>
   <div class="cr-sw">${FURS.map(c=>`<button class="${CR.fur===c?'on':''}" style="background:${c}" onclick="CR.fur='${c}';keepName();drawCreate();crLive()"></button>`).join('')}</div>
   <div class="cr-lab">披風與圍巾顏色（3D 角色）</div>
   <div class="cr-sw">${CAPES.map(c=>`<button class="${CR.cape===c?'on':''}" style="background:${c}" onclick="CR.cape='${c}';keepName();drawCreate();crLive()"></button>`).join('')}</div>
-  <p class="desc" style="margin-top:10px">頭像只影響 2D 畫面；3D 角色的外型固定是貓勇者，可以改毛色和披風顏色。</p>
+  <p class="desc" style="margin-top:10px">選頭像會讓 3D 角色變成對應的動物，並套用該動物的預設毛色；之後可以再改毛色和披風顏色。</p>
   <div class="row2"><button class="btn-o" onclick="closeCreate(true)">取消</button><button class="btn-g" onclick="saveCreate()">儲存</button></div>`);
+  const _m=document.getElementById('modal');_m.classList.add('cr');_m.querySelector('.sheet').scrollTop=_st;
   crLive()}
+function pickAv(a){keepName();CR.av=a;CR.fur=AVFUR[a]||CR.fur;drawCreate()}
 function keepName(){const e=document.getElementById('crn');if(e)CR.name=e.value}
 function crPrev(){const b=document.querySelector('.cr-prev b');if(b)b.textContent=CR.name||'（未命名）'}
-function crLive(){if(window.Stage&&window.Stage.setHero)window.Stage.setHero(CR.fur,CR.cape)}
+function crLive(){if(window.Stage&&window.Stage.setHero)window.Stage.setHero(CR.av,CR.fur,CR.cape)}
 function closeCreate(revert){CR=null;closeModal();if(revert)crApply()}
-function crApply(){if(window.Stage&&window.Stage.setHero)window.Stage.setHero(S.hero.fur,S.hero.cape)}
+function crApply(){if(window.Stage&&window.Stage.setHero)window.Stage.setHero(S.hero.av,S.hero.fur,S.hero.cape)}
 function saveCreate(){keepName();const n=(CR.name||'').trim();if(!n){toast('請幫勇者取個名字');return}
   CR.name=n;S.hero={...CR};save();CR=null;closeModal();toast('人物已更新：'+n);render()}
 function showModal(h){closeModal();const d=document.createElement('div');d.className='modal';d.id='modal';d.innerHTML='<div class="sheet">'+h+'</div>';document.body.appendChild(d)}
@@ -646,7 +651,7 @@ function render(){
   const st=document.getElementById('stage');
   if(st){const mode=tab==='camp'?'camp':'arena';ST().mount(st,mode);if(mode==='arena')ST().show(B?B.idx:selMon);crApply()}
 }
-window.addEventListener('stage-ready',()=>{if(tab==='camp'||tab==='battle')render()});
+window.addEventListener('stage-ready',()=>{if(window.Stage&&Stage.setHero)Stage.setHero(S.hero.av,S.hero.fur,S.hero.cape);if(tab==='camp'||tab==='battle')render()});
 render();
 /*APP-END*/
 </script>
@@ -682,22 +687,67 @@ const fxG=new T.Group();scene.add(fxG);
 function pine(x,z,s){const g=new T.Group();g.add(mesh(new T.CylinderGeometry(.18*s,.24*s,1.2*s,6),mat(0x6b4423),0,.6*s,0));
   [[0x237a40,1.5,2.0,1.2],[0x2f9250,1.2,1.8,2.2],[0x3aa95d,.85,1.6,3.1]].forEach(([c,r,h,y])=>g.add(mesh(new T.ConeGeometry(r*s,h*s,7),mat(c),0,y*s,0)));
   g.position.set(x,0,z);g.rotation.y=rng()*6;return g}
-function makeCat(){const g=new T.Group(),white=mat(0xf6f6f6),red=mat(0xd32f2f),blk=mat(0x111111,{roughness:.3}),pink=mat(0xf48fb1);
-  const body=mesh(new T.SphereGeometry(.55,16,12),white,0,.95,0);body.scale.set(1,1.15,.9);
-  const capeM=new T.MeshStandardMaterial({color:0xd32f2f,side:T.DoubleSide,flatShading:true});const cape=mesh(new T.CylinderGeometry(.35,.72,1.1,4,1,true),capeM,0,.95,-.28);cape.rotation.y=PI/4;
-  const head=mesh(new T.SphereGeometry(.5,16,12),white,0,1.85,.05);head.scale.set(1.1,.95,1);
-  const legs=[-.22,.22].map(x=>mesh(new T.CylinderGeometry(.14,.14,.5,8),white,x,.25,.05));
-  const ears=[-1,1].map(s=>{const e=mesh(new T.ConeGeometry(.17,.4,4),white,s*.34,2.3,.0);e.rotation.z=-s*.25;const i=mesh(new T.ConeGeometry(.09,.25,4),pink,s*.33,2.27,.1,false);i.rotation.z=-s*.25;return [e,i]}).flat();
-  const gl=[-1,1].map(s=>mesh(new T.BoxGeometry(.34,.2,.06),blk,s*.2,1.9,.5,false));const br=mesh(new T.BoxGeometry(.12,.05,.05),blk,0,1.92,.5,false);
-  const nose=mesh(new T.SphereGeometry(.06,8,6),pink,0,1.77,.52,false);
-  const scarf=mesh(new T.TorusGeometry(.42,.09,8,16),red,0,1.4,0);scarf.rotation.x=PI/2;
-  const tail=mesh(new T.CylinderGeometry(.08,.08,.9,8),white,0,.7,-.6);tail.rotation.x=-.7;
+const HSP={'🐱':'cat','🐶':'dog','🦊':'fox','🐰':'rabbit','🐻':'bear','🐼':'panda','🦁':'lion','🐯':'tiger','🐸':'frog','🐵':'monkey'};
+function makeHero(av,furC,capeC){
+  const sp=HSP[av]||'cat',g=new T.Group();
+  const col=new T.Color(furC);
+  const furM=mat(col.clone()),lightM=mat(col.clone().lerp(new T.Color(1,1,1),.55)),darkM=mat(col.clone().multiplyScalar(.55));
+  const blk=mat(0x111111,{roughness:.3}),pink=mat(0xf48fb1),wht=mat(0xffffff);
+  const capeM=new T.MeshStandardMaterial({color:capeC,side:T.DoubleSide,flatShading:true}),scarfM=mat(capeC);
+  const add=(...o)=>o.flat().forEach(x=>g.add(x));
+  const sph=(r,m,x,y,z,sx=1,sy=1,sz=1)=>{const o=mesh(new T.SphereGeometry(r,14,10),m,x,y,z,false);o.scale.set(sx,sy,sz);return o};
+  const body=mesh(new T.SphereGeometry(.55,16,12),furM,0,.95,0);body.scale.set(1,1.15,.9);
+  const cape=mesh(new T.CylinderGeometry(.35,.72,1.1,4,1,true),capeM,0,.95,-.28);cape.rotation.y=PI/4;
+  const head=mesh(new T.SphereGeometry(.5,16,12),furM,0,1.85,.05);head.scale.set(sp==='frog'?1.35:1.1,sp==='frog'?.8:.95,1);
+  const legM=sp==='panda'?blk:furM;
+  const legs=[-.22,.22].map(x=>mesh(new T.CylinderGeometry(.14,.14,.5,8),legM,x,.25,.05));
+  const scarf=mesh(new T.TorusGeometry(.42,.09,8,16),scarfM,0,1.4,0);scarf.rotation.x=PI/2;
+  add(body,cape,head,legs,scarf);
+  const eyes2=(x,y,z,r=.06)=>[-1,1].forEach(s=>add(sph(r,blk,s*x,y,z)));
+  const tail=(geo,m,x,y,z,rx)=>{const t=mesh(geo,m,x,y,z);t.rotation.x=rx;add(t);return t};
+  if(sp==='cat'){
+    [-1,1].forEach(s=>{const e=mesh(new T.ConeGeometry(.17,.4,4),furM,s*.34,2.3,0);e.rotation.z=-s*.25;const i=mesh(new T.ConeGeometry(.09,.25,4),pink,s*.33,2.27,.1,false);i.rotation.z=-s*.25;add(e,i)});
+    [-1,1].forEach(s=>add(mesh(new T.BoxGeometry(.34,.2,.06),blk,s*.2,1.9,.5,false)));add(mesh(new T.BoxGeometry(.12,.05,.05),blk,0,1.92,.5,false),sph(.06,pink,0,1.77,.52));
+    tail(new T.CylinderGeometry(.08,.08,.9,8),furM,0,.7,-.6,-.7);
+  }else if(sp==='tiger'){
+    [-1,1].forEach(s=>add(sph(.17,furM,s*.38,2.27,0),sph(.09,lightM,s*.38,2.27,.09)));
+    eyes2(.2,1.93,.48,.07);add(sph(.2,lightM,0,1.72,.46,1,.75,.9),sph(.07,pink,0,1.79,.66));
+    [.75,.95,1.15].forEach(y=>[-1,1].forEach(s=>add(mesh(new T.BoxGeometry(.07,.12,.46),darkM,s*.5,y,0,false))));
+    [-1,0,1].forEach(s=>add(mesh(new T.BoxGeometry(.05,.15,.05),darkM,s*.13,2.28,.35,false)));
+    tail(new T.CylinderGeometry(.1,.1,.9,8),furM,0,.7,-.6,-.7);
+  }else if(sp==='dog'){
+    [-1,1].forEach(s=>{const e=sph(.2,darkM,s*.55,1.95,.05,.5,1.3,.8);e.rotation.z=s*.25;add(e)});
+    eyes2(.2,1.93,.47);add(sph(.22,lightM,0,1.72,.5,1,.75,1.1),sph(.07,blk,0,1.8,.72));
+    tail(new T.CylinderGeometry(.09,.07,.55,8),furM,0,.9,-.55,-1.0);
+  }else if(sp==='fox'){
+    [-1,1].forEach(s=>{const e=mesh(new T.ConeGeometry(.19,.55,4),furM,s*.32,2.38,0);e.rotation.z=-s*.2;const i=mesh(new T.ConeGeometry(.1,.3,4),darkM,s*.32,2.35,.08,false);i.rotation.z=-s*.2;add(e,i)});
+    eyes2(.2,1.95,.47);const sn=mesh(new T.ConeGeometry(.2,.6,8),lightM,0,1.74,.62,false);sn.rotation.x=PI/2;add(sn,sph(.06,blk,0,1.74,.93));
+    const tg=new T.Group();tg.position.set(0,.75,-.55);tg.rotation.x=-.5;tg.add(sph(.25,furM,0,0,-.35,1,1,2),sph(.17,wht,0,0,-.85,1,1,1.2));add(tg);
+  }else if(sp==='rabbit'){
+    [-1,1].forEach(s=>{const e=mesh(new T.CapsuleGeometry(.12,.6,4,8),furM,s*.2,2.7,0);e.rotation.z=-s*.12;const i=mesh(new T.CapsuleGeometry(.06,.5,4,8),pink,s*.2,2.7,.07,false);i.rotation.z=-s*.12;add(e,i)});
+    eyes2(.2,1.93,.47);add(sph(.14,lightM,0,1.74,.5,1,.8,.9),sph(.05,pink,0,1.78,.62),sph(.18,wht,0,.7,-.58));
+  }else if(sp==='bear'||sp==='panda'){
+    const em=sp==='panda'?blk:furM;[-1,1].forEach(s=>add(sph(.17,em,s*.38,2.25,0),sph(.09,sp==='panda'?blk:lightM,s*.38,2.25,.1)));
+    if(sp==='panda'){[-1,1].forEach(s=>add(sph(.13,blk,s*.22,1.93,.46,1,1.3,.5),sph(.035,wht,s*.22,1.95,.5)))}else eyes2(.2,1.93,.47);
+    add(sph(.2,lightM,0,1.74,.5,1,.8,.9),sph(.07,blk,0,1.8,.67),sph(.15,sp==='panda'?blk:furM,0,.7,-.52));
+    if(sp==='bear')add(sph(.38,lightM,0,.9,.38,1,1.1,.5));
+  }else if(sp==='lion'){
+    add(sph(.75,darkM,0,1.85,-.12,1,1,.6),sph(.14,furM,-.4,2.25,.1),sph(.14,furM,.4,2.25,.1));
+    eyes2(.2,1.93,.47);add(sph(.2,lightM,0,1.74,.5,1,.8,.9),sph(.07,blk,0,1.8,.67));
+    tail(new T.CylinderGeometry(.05,.05,.9,8),furM,0,.7,-.6,-.7);add(sph(.14,darkM,0,1.04,-.89));
+  }else if(sp==='frog'){
+    [-1,1].forEach(s=>add(sph(.17,furM,s*.3,2.2,.2),sph(.1,wht,s*.3,2.22,.33),sph(.05,blk,s*.3,2.22,.41)));
+    add(mesh(new T.BoxGeometry(.6,.05,.06),blk,0,1.68,.5,false),sph(.38,lightM,0,.9,.38,1,1.1,.5));
+  }else if(sp==='monkey'){
+    [-1,1].forEach(s=>add(sph(.2,furM,s*.55,1.9,0),sph(.12,lightM,s*.55,1.9,.1)));
+    add(sph(.32,lightM,0,1.8,.38,1,.9,.5));eyes2(.17,1.93,.5);add(sph(.04,blk,0,1.78,.62));
+    tail(new T.CylinderGeometry(.06,.06,1.0,8),darkM,0,.7,-.6,-.7);
+  }
   const armR=new T.Group();armR.position.set(.55,1.15,.1);
   const staff=mesh(new T.CylinderGeometry(.045,.05,2.3,8),mat(0x7a4a21),.12,.45,0);
   const orb=mesh(new T.SphereGeometry(.18,12,10),new T.MeshStandardMaterial({color:0xff5a36,emissive:0xff6a3d,emissiveIntensity:1.4}),.12,1.65,0);orb.userData.noflash=true;
-  armR.add(staff,orb);
-  g.add(body,cape,head,...legs,...ears,...gl,br,nose,scarf,tail,armR);g.rotation.y=PI/2;
-  return {g,armR,orb,fur:white,cape:capeM,scarf:red}}
+  armR.add(staff,orb);g.add(armR);g.rotation.y=PI/2;
+  return {g,armR,orb}}
 function eyes(g,x,y,z,r=.1,c=0xffffff,p=0x111111){[-1,1].forEach(s=>{g.add(mesh(new T.SphereGeometry(r,10,8),mat(c),s*x,y,z,false));g.add(mesh(new T.SphereGeometry(r*.5,8,6),mat(p),s*x,y,z+r*.75,false))})}
 function makeMonster(i){const g=new T.Group();
   if(i===0){const b=mesh(new T.SphereGeometry(1.15,20,14,0,PI*2,0,PI/2),new T.MeshStandardMaterial({color:0x4ade80,side:T.DoubleSide,roughness:.35,flatShading:false}),0,0,0);b.scale.set(1,.85,1);g.add(b);eyes(g,.38,.62,.95,.16);g.add(mesh(new T.SphereGeometry(.14,8,6),mat(0xffffff),-.5,.95,.7,false));g.userData.slime=b}
@@ -734,7 +784,8 @@ const C=new T.Group();scene.add(C);
  for(let i=0;i<6;i++){C.add(mesh(new T.CylinderGeometry(.5,.55,.1,10),mat(0xc9c3b4),.2-i*.25,.05,3+i*.9,false,true))}
  for(let i=0;i<34;i++){const a=rng()*PI*2,r=2+rng()*6;const col=[0xff6fa8,0xffd54a,0xffffff,0xa78bfa][i%4];C.add(mesh(new T.SphereGeometry(.09,6,5),new T.MeshBasicMaterial({color:col}),Math.cos(a)*r,.1,Math.sin(a)*r,false))}
 }
-const campCat=makeCat();campCat.g.position.set(-.2,0,.6);campCat.g.rotation.y=.6;C.add(campCat.g);
+const H0=(typeof S!=='undefined'&&S.hero)?S.hero:{av:'🐱',fur:'#f6f6f6',cape:'#d32f2f'};let heroLook=H0.av+H0.fur+H0.cape;
+let campCat=makeHero(H0.av,H0.fur,H0.cape);campCat.g.position.set(-.2,0,.6);campCat.g.rotation.y=.6;C.add(campCat.g);
 /* ================= 戰鬥場 ================= */
 const A=new T.Group();scene.add(A);
 const HX=-2.7,MX=2.7;
@@ -748,7 +799,7 @@ const HX=-2.7,MX=2.7;
   const f=mesh(new T.ConeGeometry(.28,.8,6),new T.MeshBasicMaterial({color:0xff8a2e}),x,3.2,z,false);A.add(f);torchFl.push(f);torchL[i].position.set(x,3.4,z+.6)});
  for(let i=0;i<18;i++){const a=PI+.12+(i/17)*(PI-.24),r=10+rng()*4;const p=pine(Math.cos(a)*r*1.5,Math.min(-7,Math.sin(a)*r-3),1.1+rng()*.6);A.add(p)}
 }
-const arenaCat=makeCat();const heroRoot=new T.Group();heroRoot.add(arenaCat.g);heroRoot.position.set(HX,.05,0);A.add(heroRoot);
+let arenaCat=makeHero(H0.av,H0.fur,H0.cape);const heroRoot=new T.Group();heroRoot.add(arenaCat.g);heroRoot.position.set(HX,.05,0);A.add(heroRoot);
 const monRoot=new T.Group();monRoot.position.set(MX,.05,0);A.add(monRoot);
 const mons=MONS();function MONS(){return [0,1,2,3,4].map(makeMonster)}
 let curIdx=-1,gen=0,curMon=null;
@@ -837,9 +888,13 @@ function update(dt){
     if(f.t>1.3){f.d.remove();floaters.splice(i,1)}}}
 const clock=new T.Clock();
 function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.05);if(!host||!host.isConnected||!host.clientWidth)return;update(dt);renderer.render(scene,camera)}
+function disposeG(g){g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&o.material.dispose)o.material.dispose()})}
+function setHero(av,fur,cape){const k=av+fur+cape;if(k===heroLook)return;heroLook=k;
+  const nc=makeHero(av,fur,cape);nc.g.position.copy(campCat.g.position);nc.g.rotation.copy(campCat.g.rotation);C.remove(campCat.g);disposeG(campCat.g);C.add(nc.g);campCat=nc;
+  const na=makeHero(av,fur,cape);na.g.position.copy(arenaCat.g.position);na.g.rotation.copy(arenaCat.g.rotation);heroRoot.remove(arenaCat.g);disposeG(arenaCat.g);heroRoot.add(na.g);arenaCat=na}
 setMode('camp');requestAnimationFrame(frame);
 return {mount,heroAttack,monsterAttack,heal,victory,defeat,setMonster,reset,show,
-  camMove:d=>{thT+=d*.5},zoom:d=>{zT=Math.max(.7,Math.min(1.7,zT+d))},camReset:()=>{thT=.5;zT=1},setHero:(fur,cape)=>{[campCat,arenaCat].forEach(c=>{c.fur.color.set(fur);c.cape.color.set(cape);c.scarf.color.set(cape)})},ready:true}}
+  camMove:d=>{thT+=d*.5},zoom:d=>{zT=Math.max(.7,Math.min(1.7,zT+d))},camReset:()=>{thT=.5;zT=1},setHero,ready:true}}
 /*STAGE-END*/
 </script>
 <script>
