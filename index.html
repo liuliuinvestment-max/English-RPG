@@ -245,7 +245,7 @@ textarea,input[type=text],select{width:100%;border:1px solid #cfd8d2;border-radi
 
 <script>
 /* ===== 版本檢查與更新 ===== */
-const APP_VERSION='v6';
+const APP_VERSION='v7';
 let _newVer=null,_updDismissed=false;
 function _verMsg(t){const e=document.getElementById('verMsg');if(e)e.textContent=t||''}
 function showUpdate(v){
@@ -894,9 +894,28 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
   window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn('SW 註冊失敗',e)));
 }
 let deferredInstall=null;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;const b=document.getElementById('installBtn');if(b)b.style.display='block'});
-window.addEventListener('appinstalled',()=>{deferredInstall=null;const b=document.getElementById('installBtn');if(b)b.style.display='none'});
-function installApp(){if(deferredInstall){deferredInstall.prompt();deferredInstall=null}}
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function setInstallBtn(){const b=document.getElementById('installBtn');if(!b)return;
+  if(isStandalone()){b.style.display='none';return}
+  b.textContent=deferredInstall?'📲 安裝到主畫面':'📲 如何安裝';b.style.display='block'}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;setInstallBtn()});
+window.addEventListener('appinstalled',()=>{deferredInstall=null;const b=document.getElementById('installBtn');if(b)b.style.display='none';toast('已安裝，可以從主畫面開啟')});
+window.addEventListener('load',()=>setTimeout(setInstallBtn,2500));
+function installApp(){
+  if(deferredInstall){const d=deferredInstall;deferredInstall=null;d.prompt();d.userChoice.finally(setInstallBtn);return}
+  showInstallHelp()}
+function showInstallHelp(){
+  const ua=navigator.userAgent, inApp=/Line\/|FBAN|FBAV|Instagram|MicroMessenger|Messenger|Threads/i.test(ua),
+    ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1), android=/Android/i.test(ua);
+  let h='<h3>📲 安裝到手機</h3>';
+  if(location.protocol==='file:')h+='<p class="fb no" style="display:block">你現在是直接開檔案，無法安裝。請用網址（https）開啟。</p>';
+  else if(inApp)h+='<p class="fb no" style="display:block"><b>你現在在 LINE／Facebook／Instagram 這類 App 內建瀏覽器裡，這裡不能安裝。</b><br>請點右上角或右下角的「⋯」，選「用瀏覽器開啟」（iPhone 用 Safari，Android 用 Chrome），再安裝一次。</p>';
+  if(ios)h+='<div class="fb info" style="display:block"><b>iPhone / iPad（一定要用 Safari）</b><br>1. 用 Safari 開啟這個網址<br>2. 點下方（或右上）的「分享」圖示 ⬆️<br>3. 往下找「加入主畫面」<br>4. 按右上角「新增」<br><small>iPhone 的 Chrome 也可以：分享 → 加入主畫面。iPhone 不會跳出安裝按鈕，這是 Apple 的限制。</small></div>';
+  else if(android)h+='<div class="fb info" style="display:block"><b>Android（用 Chrome）</b><br>1. 點右上角「⋮」選單<br>2. 選「安裝應用程式」或「加到主畫面」<br>3. 按「安裝」<br><small>如果選單裡沒有這一項，請看下面的檢查清單。</small></div>';
+  else h+='<div class="fb info" style="display:block"><b>電腦 Chrome／Edge</b><br>網址列右邊會出現安裝圖示 ⊕，或點選單 →「安裝英文 RPG 冒險」。</div>';
+  h+='<div style="font-size:12px;color:var(--mute);margin-top:10px;line-height:1.7"><b>如果還是沒有安裝選項：</b><br>• 要用 https 網址開，不能是檔案<br>• 不要用無痕／私密瀏覽<br>• 已經裝過的話，主畫面上會有圖示，不會再出現安裝選項<br>• 第一次開要等幾秒，讓背景程式載入完，再重新整理一次<br>• Android 可以試「清除 Chrome 網站資料」後重開</div>';
+  h+='<button class="btn-o" style="width:100%;margin-top:12px" onclick="closeModal()">我知道了</button>';
+  showModal(h)}
 </script>
 <button id="installBtn" onclick="installApp()" style="display:none;position:fixed;right:12px;bottom:92px;z-index:30;background:#fbbf24;color:#3b2600;font-weight:900;border:none;border-radius:99px;padding:10px 16px;box-shadow:0 4px 14px rgba(0,0,0,.3);font-size:13px">📲 安裝到主畫面</button>
 </body>
