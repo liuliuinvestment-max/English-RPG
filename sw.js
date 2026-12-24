@@ -1,4 +1,4 @@
-const VER='v5';
+const VER='v6';
 const SHELL='rpg-shell-'+VER, CDN='rpg-cdn-'+VER;
 const SHELL_FILES=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/apple-touch-icon.png'];
 self.addEventListener('install',e=>{
@@ -11,9 +11,11 @@ self.addEventListener('fetch',e=>{
   const req=e.request;
   if(req.method!=='GET')return;
   const url=new URL(req.url);
-  // 自己的檔案：優先網路（有更新就拿新的），失敗用快取
+  // 版本檔不經過 Service Worker，永遠直接問網路
+  if(url.origin===location.origin&&/version\.json$/.test(url.pathname))return;
+  // 自己的檔案：優先網路（有更新就拿新的），失敗用快取。no-cache 避免吃到瀏覽器舊快取
   if(url.origin===location.origin){
-    e.respondWith(fetch(req).then(r=>{
+    e.respondWith(fetch(req.url,{cache:'no-cache'}).then(r=>{
       if(r.ok){const cp=r.clone();caches.open(SHELL).then(c=>c.put(req,cp))}
       return r;
     }).catch(()=>caches.match(req).then(m=>m||(req.mode==='navigate'?caches.match('./index.html'):Response.error()))));

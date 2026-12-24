@@ -134,6 +134,15 @@ nav button.on .i{background:#d9efe3}
 .arena .go-wrap{padding:6px 14px 14px;text-align:center}
 .arena .go-wrap p{font-size:11px;color:#c9bfba;margin-top:10px;line-height:1.5}
 /* 戰鬥中：單一畫面（不用捲動） */
+#updBar{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:80;display:none;align-items:center;gap:10px;background:#143a2e;color:#fff;border:2px solid #fbbf24;border-radius:99px;padding:8px 8px 8px 16px;box-shadow:0 6px 20px rgba(0,0,0,.35);font-size:13px;max-width:94vw}
+#updBar.show{display:flex}
+#updBar b{color:#fbbf24}
+#updBar button{background:#fbbf24;color:#3b2600;font-weight:900;border-radius:99px;padding:8px 14px;font-size:13px;white-space:nowrap}
+#updBar button:disabled{opacity:.6}
+#updBar .x{background:none;color:#cfe;padding:4px 8px;font-weight:400}
+body.fight #updBar{display:none!important}
+.verrow{display:flex;justify-content:center;align-items:center;gap:8px;margin:10px auto 0;font-size:11px;color:var(--mute)}
+.verrow button{background:none;color:var(--forest);font-size:11px;text-decoration:underline;font-weight:700}
 body.fight{padding-bottom:0;overflow:hidden;background:#150b0b}
 body.fight nav,body.fight #installBtn{display:none!important}
 body.fight #app{max-width:none;padding:0}
@@ -234,6 +243,49 @@ textarea,input[type=text],select{width:100%;border:1px solid #cfd8d2;border-radi
 <div id="app"></div>
 <nav><div class="in" id="nav"></div></nav>
 
+<script>
+/* ===== 版本檢查與更新 ===== */
+const APP_VERSION='v6';
+let _newVer=null,_updDismissed=false;
+function _verMsg(t){const e=document.getElementById('verMsg');if(e)e.textContent=t||''}
+function showUpdate(v){
+  _newVer=v;_verMsg('· 有新版 '+v);
+  if(_updDismissed&&!window._manualCheck)return;
+  let b=document.getElementById('updBar');
+  if(!b){b=document.createElement('div');b.id='updBar';document.body.appendChild(b)}
+  b.innerHTML='<span>🆕 有新版本 <b>'+v+'</b>（目前 '+APP_VERSION+'）</span><button id="updGo" onclick="applyUpdate()">點擊更新</button><button class="x" onclick="dismissUpdate()" aria-label="稍後">✕</button>';
+  b.classList.add('show');
+}
+function dismissUpdate(){_updDismissed=true;const b=document.getElementById('updBar');if(b)b.classList.remove('show')}
+async function checkUpdate(manual){
+  if(location.protocol==='file:'){if(manual)toast('直接開檔案無法檢查更新，請從網址開啟');return}
+  window._manualCheck=!!manual;
+  if(manual){_verMsg('· 檢查中…');_updDismissed=false}
+  try{
+    const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const j=await r.json();const v=String(j.version||'').trim();
+    if(!v)throw new Error('no version');
+    if(v!==APP_VERSION){showUpdate(v)}
+    else{_newVer=null;_verMsg('· 已是最新版');if(manual)toast('已是最新版 '+APP_VERSION);const b=document.getElementById('updBar');if(b)b.classList.remove('show')}
+  }catch(e){_verMsg(manual?'· 無法檢查':'');if(manual)toast('無法檢查更新（可能沒有網路）')}
+  window._manualCheck=false;
+}
+async function applyUpdate(){
+  const g=document.getElementById('updGo');if(g){g.disabled=true;g.textContent='更新中…'}
+  try{
+    if('serviceWorker' in navigator){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}
+    if(window.caches){const ks=await caches.keys();await Promise.all(ks.filter(k=>k.indexOf('rpg-shell-')===0).map(k=>caches.delete(k)))}
+  }catch(e){console.warn('清除快取失敗',e)}
+  location.replace(location.pathname+'?u='+Date.now());
+}
+(function(){
+  if(location.search.indexOf('u=')>=0&&history.replaceState)history.replaceState(null,'',location.pathname);
+  window.addEventListener('load',()=>setTimeout(()=>checkUpdate(false),1500));
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate(false)});
+  setInterval(()=>{if(!document.hidden)checkUpdate(false)},30*60*1000);
+})();
+</script>
 <script>
 /*APP-START*/
 /* ================= 題庫 ================= */
@@ -423,6 +475,7 @@ function renderCamp(){
     ${[['📜','主線任務','今日練框句','main'],['🎤','口說試煉','美國會議','talk'],['📕','單字武器庫','共 '+BANK.vocab.length+' 個','vocab'],['✨','句塊魔法','今日 '+S.tasks.chunk+'/'+BANK.chunks.length,'chunk'],['🛡️','弱點圖鑑','待克服 '+S.weak.length,'weak'],['🎯','情境試煉','今日 '+S.tasks.scen+'/'+BANK.scen.length,'scen'],['🏅','成就徽章','已解鎖 '+S.ach+'/41','main'],['🗺️','世界地圖','20 關','main']].map(g=>`<button onclick="go('${g[3]}')"><span class="e">${g[0]}</span><b>${g[1]}</b><small>${g[2]}</small></button>`).join('')}
   </div>
   <div class="wide"><button onclick="toast('學習技巧：間隔複習・費曼學習法・主動回想')">全部學習技巧</button><button onclick="go('battle')">課表與成績紀錄</button></div>
+  <div class="verrow"><span>版本 ${APP_VERSION}</span><span id="verMsg"></span><button onclick="checkUpdate(true)">檢查更新</button></div>
   <button class="reset" onclick="if(confirm('重置所有展示進度？（題庫會保留）')){S=structuredClone(DEF);S.weak=BANK.mistakes.map(toWeak);S.day=today();save();render()}">重置展示進度</button>`}
 
 /* ---- 戰鬥 ---- */
