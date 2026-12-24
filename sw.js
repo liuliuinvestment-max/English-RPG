@@ -1,4 +1,4 @@
-const VER='v4';
+const VER='v5';
 const SHELL='rpg-shell-'+VER, CDN='rpg-cdn-'+VER;
 const SHELL_FILES=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/apple-touch-icon.png'];
 self.addEventListener('install',e=>{
